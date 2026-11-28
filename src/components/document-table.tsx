@@ -16,7 +16,7 @@ export function DocumentTable({
   empty: string;
 }) {
   if (rows.length === 0) {
-    return <p className="card px-5 py-8 text-sm text-ink-soft">{empty}</p>;
+    return <p className="register__empty">{empty}</p>;
   }
   return (
     <div className="overflow-x-auto">
@@ -35,7 +35,7 @@ export function DocumentTable({
           {rows.map((row) => (
             <tr key={row.id}>
               <td>
-                <Link href={`${hrefBase}/${row.id}`} className="font-medium underline decoration-gold underline-offset-4">
+                <Link href={`${hrefBase}/${row.id}`} className="ledger-link num font-bold">
                   {row.number}
                 </Link>
               </td>
@@ -43,9 +43,9 @@ export function DocumentTable({
               <td>
                 <StatusPill status={row.status} />
               </td>
-              <td>{formatDisplayDate(row.issueDate)}</td>
-              <td>{formatDisplayDate(row.endDate)}</td>
-              <td className="text-right">
+              <td className="num">{formatDisplayDate(row.issueDate)}</td>
+              <td className="num">{formatDisplayDate(row.endDate)}</td>
+              <td className="text-right font-bold">
                 <Money minor={row.totalMinor} currency={row.currency} />
               </td>
             </tr>
@@ -66,7 +66,7 @@ export function FilterBar({
   filters: { id: string; label: string }[];
 }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
+    <div className="filters">
       {filters.map((filter) => {
         const on = current === filter.id;
         const href = filter.id === "all" ? base : `${base}?status=${filter.id}`;
@@ -74,7 +74,7 @@ export function FilterBar({
           <Link
             key={filter.id}
             href={href}
-            className={`rounded-full px-3 py-1 text-sm ${on ? "bg-ink text-paper" : "bg-card text-ink-soft ring-1 ring-rule"}`}
+            className={on ? "chip is-on" : "chip"}
             aria-current={on ? "page" : undefined}
           >
             {filter.label}

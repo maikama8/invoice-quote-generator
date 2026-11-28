@@ -4,6 +4,7 @@ import { DocumentForm } from "@/components/document-form";
 import { DocumentMenu } from "@/components/document-menu";
 import { DocumentSheet } from "@/components/document-sheet";
 import { PageHeader } from "@/components/page-header";
+import { CopyNumber } from "@/components/submit-button";
 import { editorValuesFrom } from "@/lib/document-input";
 import type { PaymentLink } from "@/lib/payments/types";
 import { clientTitle } from "@/lib/views";
@@ -26,6 +27,7 @@ async function InvoiceDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHeader eyebrow="Invoice" title={invoice.number} lede={clientTitle(invoice.client)}>
+        {invoice.storedStatus === "draft" ? <CopyNumber value={invoice.number} /> : null}
         <DocumentMenu document={invoice} />
       </PageHeader>
       {invoice.storedStatus === "draft" ? (
@@ -42,12 +44,12 @@ async function InvoiceDetail({ params }: { params: Promise<{ id: string }> }) {
 
 function PaymentPanel({ payment }: { payment: PaymentLink }) {
   return (
-    <section className="card p-5">
-      <h2 className="eyebrow">Payment link</h2>
+    <section className="slip">
+      <h2 className="font-serif text-2xl">Payment link</h2>
       {payment.enabled ? (
         <>
           <p className="mt-2 text-sm text-stamp">{payment.disclaimer}</p>
-          <a href={payment.url} className="mt-2 block text-sm break-all underline decoration-gold underline-offset-4">
+          <a href={payment.url} className="ledger-link mt-2 block break-all text-sm">
             {payment.url}
           </a>
         </>

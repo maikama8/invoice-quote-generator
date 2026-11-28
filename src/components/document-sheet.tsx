@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDisplayDate, formatRate } from "@/lib/format";
 import { formatQuantity } from "@/lib/money";
 import { clientContact, clientTitle, type BusinessProfile, type CommercialDocument } from "@/lib/views";
+import { CopyNumber } from "./submit-button";
 import { Money } from "./money";
 import { StatusPill } from "./status-pill";
 
@@ -16,102 +17,116 @@ export function DocumentSheet({
     document.discount.kind === "percent"
       ? `Discount (${formatRate(document.discount.basisPoints)})`
       : "Discount";
-  const stamp =
-    document.status === "paid" ? "Paid" : document.status === "overdue" ? "Overdue" : null;
 
   return (
-    <article className="sheet relative">
-      {stamp ? (
-        <p
-          className={`absolute top-8 right-8 hidden rotate-[-8deg] border-2 px-3 py-1 text-sm font-semibold tracking-[0.18em] uppercase sm:block ${
-            document.status === "paid" ? "border-paid text-paid" : "border-stamp text-stamp"
-          }`}
-        >
-          {stamp}
-        </p>
-      ) : null}
-      <header className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-6">
-        <div>
-          {business.logoDataUrl ? (
-            // User-uploaded logo is a data URL. next/image does not serve those.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={business.logoDataUrl} alt="" className="mb-3 h-12 w-auto object-contain" />
-          ) : null}
-          <p className="font-serif text-3xl tracking-tight">{business.tradingName}</p>
-          <p className="mt-1 text-sm text-ink-soft">{business.legalName}</p>
-          <address className="mt-3 text-sm leading-6 text-ink-soft not-italic whitespace-pre-line">
-            {business.address}
-          </address>
-          <p className="mt-2 text-sm text-ink-soft">
-            {[business.email, business.phone].filter(Boolean).join(" · ")}
-          </p>
-          {business.tin ? <p className="text-sm text-ink-soft">TIN {business.tin}</p> : null}
-        </div>
-        <div className="text-left sm:text-right">
-          <p className="eyebrow">{document.kind}</p>
-          <p className="mt-1 font-serif text-3xl">{document.number}</p>
-          <div className="mt-3 sm:flex sm:justify-end">
-            <StatusPill status={document.status} />
-          </div>
-        </div>
+    <article className="folio">
+      <header className="folio__biz">
+        {business.logoDataUrl ? (
+          // User-uploaded logo is a data URL. next/image does not serve those.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={business.logoDataUrl} alt="" className="folio__logo" />
+        ) : null}
+        <p className="folio__name">{business.tradingName}</p>
+        <p className="folio__meta">{business.legalName}</p>
+        <address className="folio__meta">{business.address}</address>
+        <p className="folio__meta">{[business.email, business.phone].filter(Boolean).join(" · ")}</p>
+        {business.tin ? <p className="folio__meta">TIN {business.tin}</p> : null}
       </header>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+
+      <div className="invoice__head">
         <div>
-          <p className="eyebrow">Bill to</p>
-          <p className="mt-2 font-medium">{clientTitle(document.client)}</p>
-          {clientContact(document.client) ? (
-            <p className="text-sm text-ink-soft">{clientContact(document.client)}</p>
+          <p className="byline">{document.kind}</p>
+          <p className="invoice__no num">{document.number}</p>
+          {document.related ? (
+            <p className="invoice__from">
+              <Link href={document.related.href} className="ledger-link">
+                {document.related.label}
+              </Link>
+            </p>
           ) : null}
-          <p className="mt-1 text-sm leading-6 text-ink-soft">
+        </div>
+        <div className="invoice__settled">
+          <StatusPill status={document.status} variant="stamp" />
+          {document.kind === "invoice" ? <CopyNumber value={document.number} /> : null}
+        </div>
+      </div>
+
+      <dl className="parties">
+        <div className="parties__bill">
+          <dt>Bill to</dt>
+          <dd>
+            {clientTitle(document.client)}
+            {clientContact(document.client) ? (
+              <>
+                <br />
+                {clientContact(document.client)}
+              </>
+            ) : null}
+            <br />
             {document.client.address}
             {document.client.city ? `, ${document.client.city}` : ""}
             {document.client.country ? `, ${document.client.country}` : ""}
-          </p>
-          {document.client.email ? <p className="text-sm text-ink-soft">{document.client.email}</p> : null}
+            {document.client.email ? (
+              <>
+                <br />
+                {document.client.email}
+              </>
+            ) : null}
+          </dd>
         </div>
-        <dl className="grid grid-cols-2 gap-3 text-sm sm:justify-items-end">
-          <div>
-            <dt className="eyebrow">Issued</dt>
-            <dd className="mt-1">{formatDisplayDate(document.issueDate)}</dd>
+        <div className="parties__issued">
+          <dt>Issued</dt>
+          <dd className="num">{formatDisplayDate(document.issueDate)}</dd>
+        </div>
+        <div className="parties__due">
+          <dt>{document.endLabel}</dt>
+          <dd className="num">{formatDisplayDate(document.endDate)}</dd>
+        </div>
+        <div className="parties__terms">
+          <dt>Currency</dt>
+          <dd>{document.currency}</dd>
+        </div>
+        {document.paidAt ? (
+          <div className="parties__paid">
+            <dt>Paid</dt>
+            <dd className="num">{formatDisplayDate(document.paidAt)}</dd>
           </div>
-          <div>
-            <dt className="eyebrow">{document.endLabel}</dt>
-            <dd className="mt-1">{formatDisplayDate(document.endDate)}</dd>
-          </div>
-          <div>
-            <dt className="eyebrow">Currency</dt>
-            <dd className="mt-1">{document.currency}</dd>
-          </div>
-          {document.paidAt ? (
-            <div>
-              <dt className="eyebrow">Paid</dt>
-              <dd className="mt-1">{formatDisplayDate(document.paidAt)}</dd>
-            </div>
-          ) : null}
-        </dl>
-      </div>
-      <div className="mt-8 overflow-x-auto">
-        <table className="data-table min-w-[36rem]">
+        ) : null}
+      </dl>
+
+      <div className="overflow-x-auto">
+        <table className="items">
+          <caption className="sr-only">
+            Line items on {document.kind} {document.number}
+          </caption>
           <thead>
             <tr>
-              <th>Description</th>
-              <th className="text-right">Qty</th>
-              <th className="text-right">Price</th>
-              <th className="text-right">Amount</th>
+              <th scope="col">Description</th>
+              <th scope="col" className="items__qty">
+                Qty
+              </th>
+              <th scope="col" className="items__unit">
+                Price
+              </th>
+              <th scope="col" className="items__amt">
+                Amount
+              </th>
             </tr>
           </thead>
           <tbody>
             {document.lines.map((line, index) => (
               <tr key={`${line.description}-${index}`}>
-                <td>
-                  {line.description}
-                  {line.taxable ? null : <span className="ml-2 text-ink-soft">Exempt</span>}
+                <th scope="row">
+                  <span className="items__name">{line.description}</span>
+                  {line.taxable ? null : <span className="items__detail">Exempt</span>}
+                </th>
+                <td className="items__qty num" data-label="Qty">
+                  {formatQuantity(line.quantityMilli)}
                 </td>
-                <td className="text-right tabular-nums">{formatQuantity(line.quantityMilli)}</td>
-                <td className="text-right">
+                <td className="items__unit num" data-label="Price">
                   <Money minor={line.unitPriceMinor} currency={document.currency} />
                 </td>
-                <td className="text-right">
+                <td className="items__amt num" data-label="Amount">
                   <Money minor={line.amountMinor} currency={document.currency} />
                 </td>
               </tr>
@@ -119,67 +134,64 @@ export function DocumentSheet({
           </tbody>
         </table>
       </div>
-      <dl className="mt-6 ml-auto grid max-w-xs gap-2 text-sm">
-        <div className="flex justify-between gap-8">
-          <dt>Subtotal</dt>
-          <dd>
+
+      <div className="totals">
+        <div className="totals__row">
+          <span>Subtotal</span>
+          <span className="totals__leader" aria-hidden="true" />
+          <span className="totals__amt">
             <Money minor={document.totals.subtotalMinor} currency={document.currency} />
-          </dd>
+          </span>
         </div>
         {document.totals.discountMinor > 0 ? (
-          <div className="flex justify-between gap-8">
-            <dt>{discountLabel}</dt>
-            <dd>
+          <div className="totals__row">
+            <span>{discountLabel}</span>
+            <span className="totals__leader" aria-hidden="true" />
+            <span className="totals__amt">
               −<Money minor={document.totals.discountMinor} currency={document.currency} />
-            </dd>
+            </span>
           </div>
         ) : null}
-        <div className="flex justify-between gap-8">
-          <dt>
+        <div className="totals__row">
+          <span>
             {document.taxName} ({formatRate(document.taxRateBps)})
-          </dt>
-          <dd>
+          </span>
+          <span className="totals__leader" aria-hidden="true" />
+          <span className="totals__amt">
             <Money minor={document.totals.taxMinor} currency={document.currency} />
-          </dd>
+          </span>
         </div>
-        <div className="flex justify-between gap-8 border-t border-ink pt-2 font-serif text-xl">
-          <dt>Total</dt>
-          <dd>
+        <div className="totals__row totals__row--total">
+          <span>Total</span>
+          <span className="totals__leader" aria-hidden="true" />
+          <span className="totals__amt">
             <Money minor={document.totals.totalMinor} currency={document.currency} />
-          </dd>
+          </span>
         </div>
-      </dl>
+      </div>
+
       {document.notes ? (
-        <section className="mt-8 max-w-xl">
-          <h2 className="eyebrow">Notes</h2>
-          <p className="mt-2 text-sm leading-6 whitespace-pre-line">{document.notes}</p>
+        <section className="folio__note">
+          <h2>Notes</h2>
+          <p className="whitespace-pre-line">{document.notes}</p>
         </section>
       ) : null}
       {document.terms ? (
-        <section className="mt-6 max-w-xl">
-          <h2 className="eyebrow">Terms</h2>
-          <p className="mt-2 text-sm leading-6 text-ink-soft whitespace-pre-line">{document.terms}</p>
+        <section className="folio__note">
+          <h2>Terms</h2>
+          <p className="whitespace-pre-line">{document.terms}</p>
         </section>
       ) : null}
       {business.bankAccountNumber ? (
-        <section className="mt-6 max-w-xl">
-          <h2 className="eyebrow">Transfer</h2>
-          <p className="mt-2 text-sm leading-6">
+        <section className="folio__note">
+          <h2>Transfer</h2>
+          <p>
             {business.bankName}
             {business.bankAccountName ? ` · ${business.bankAccountName}` : ""} · {business.bankAccountNumber}
           </p>
         </section>
       ) : null}
-      {document.related ? (
-        <p className="mt-8 text-sm">
-          <Link href={document.related.href} className="underline decoration-gold underline-offset-4">
-            {document.related.label}
-          </Link>
-        </p>
-      ) : null}
-      {business.footerNote ? (
-        <p className="mt-8 border-t border-rule pt-4 text-xs leading-5 text-ink-soft">{business.footerNote}</p>
-      ) : null}
+      {business.footerNote ? <p className="folio__foot">{business.footerNote}</p> : null}
     </article>
   );
 }

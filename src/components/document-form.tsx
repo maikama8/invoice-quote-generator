@@ -133,7 +133,7 @@ export function DocumentForm({
 
   return (
     <form onSubmit={onSubmit} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="card grid gap-5 p-5 sm:p-6">
+      <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="field sm:col-span-2">
             <span>Client</span>
@@ -191,7 +191,7 @@ export function DocumentForm({
 
         <div className="grid gap-3">
           {lines.map((line, index) => (
-            <div key={line.key} className="grid gap-3 rounded-lg border border-rule bg-white p-3 sm:grid-cols-[minmax(0,1fr)_6rem_8rem_auto]">
+            <div key={line.key} className="line-row">
               <label className="field sm:col-span-1">
                 <span>Line {index + 1}</span>
                 <input
@@ -227,7 +227,7 @@ export function DocumentForm({
                 </label>
                 <button
                   type="button"
-                  className="text-sm text-stamp"
+                  className="remove-line"
                   onClick={() => setLines((current) => current.filter((item) => item.key !== line.key))}
                 >
                   Remove
@@ -279,21 +279,22 @@ export function DocumentForm({
         </div>
       </div>
 
-      <aside className="card sticky top-6 grid gap-3 p-5">
-        <p className="eyebrow">Totals</p>
+      <aside className="slip sticky top-6 grid gap-3">
+        <h2 className="font-serif text-2xl">Totals</h2>
         <p className="text-sm text-ink-soft">
           {taxName} at {formatRate(taxRateBps)} is applied to the taxable amount after the discount. Prices are not converted between currencies.
         </p>
         {preview.ok ? (
-          <dl className="grid gap-2 text-sm">
+          <div className="totals">
             <Row label="Subtotal" value={formatMinor(preview.value.totals.subtotalMinor, currency)} />
             <Row label="Discount" value={formatMinor(preview.value.totals.discountMinor, currency)} />
             <Row label={taxName} value={formatMinor(preview.value.totals.taxMinor, currency)} />
-            <div className="flex justify-between border-t border-ink pt-2 font-serif text-2xl">
+            <div className="totals__row totals__row--total">
               <dt>Total</dt>
-              <dd className="tabular-nums">{formatMinor(preview.value.totals.totalMinor, currency)}</dd>
+              <span className="totals__leader" aria-hidden="true" />
+              <dd className="totals__amt num">{formatMinor(preview.value.totals.totalMinor, currency)}</dd>
             </div>
-          </dl>
+          </div>
         ) : (
           <p className="text-sm text-ink-soft">{preview.message}</p>
         )}
@@ -312,9 +313,10 @@ export function DocumentForm({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4">
+    <div className="totals__row">
       <dt>{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
+      <span className="totals__leader" aria-hidden="true" />
+      <dd className="totals__amt num">{value}</dd>
     </div>
   );
 }

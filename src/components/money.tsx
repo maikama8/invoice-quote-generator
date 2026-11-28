@@ -9,5 +9,5 @@ export function Money({
   currency: string;
   className?: string;
 }) {
-  return <span className={`tabular-nums ${className}`}>{formatMinor(minor, currency)}</span>;
+  return <span className={`num ${className}`.trim()}>{formatMinor(minor, currency)}</span>;
 }

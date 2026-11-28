@@ -1,22 +1,16 @@
 const TONES: Record<string, string> = {
-  draft: "bg-paper-deep text-ink-soft",
-  sent: "bg-[#e5eef8] text-sent",
-  paid: "bg-[#e5f4ec] text-paid",
-  overdue: "bg-[#f8e6e4] text-stamp",
-  accepted: "bg-[#e5f4ec] text-paid",
-  declined: "bg-[#f8e6e4] text-stamp",
-  expired: "bg-paper-deep text-ink",
-  converted: "bg-[#f6edd8] text-[#6d5420]",
+  draft: "is-quiet",
+  sent: "is-open",
+  paid: "is-settled",
+  overdue: "is-alert",
+  accepted: "is-settled",
+  declined: "is-alert",
+  expired: "is-quiet",
+  converted: "is-settled",
 };
 
-export function StatusPill({ status }: { status: string }) {
-  return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[0.72rem] font-medium tracking-[0.12em] uppercase ${
-        TONES[status] ?? "bg-paper-deep text-ink"
-      }`}
-    >
-      {status}
-    </span>
-  );
+export function StatusPill({ status, variant = "mark" }: { status: string; variant?: "mark" | "stamp" }) {
+  const tone = TONES[status] ?? "";
+  const stamp = variant === "stamp" ? "status-mark--stamp" : "";
+  return <span className={`status-mark ${stamp} ${tone}`.trim()}>{status}</span>;
 }

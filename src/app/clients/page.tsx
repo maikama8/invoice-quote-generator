@@ -24,7 +24,7 @@ async function Clients() {
         </Link>
       </PageHeader>
       {clients.length === 0 ? (
-        <p className="card px-5 py-8 text-sm text-ink-soft">No clients yet.</p>
+        <p className="register__empty">No clients yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="data-table min-w-[40rem]">
@@ -40,7 +40,7 @@ async function Clients() {
               {clients.map((client) => (
                 <tr key={client.id}>
                   <td>
-                    <Link href={`/clients/${client.id}`} className="font-medium underline decoration-gold underline-offset-4">
+                    <Link href={`/clients/${client.id}`} className="ledger-link font-bold">
                       {clientTitle(client)}
                     </Link>
                     {client.company && client.name !== client.company ? (

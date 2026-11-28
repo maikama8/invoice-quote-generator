@@ -34,32 +34,32 @@ async function Overview() {
           New invoice
         </Link>
       </PageHeader>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="card p-5">
-          <p className="eyebrow">Outstanding · {primary.currency}</p>
-          <p className="mt-3 font-serif text-3xl">
+      <section className="balance__grid">
+        <article className="balance__cell">
+          <p className="balance__label">Outstanding · {primary.currency}</p>
+          <p className="balance__figure">
             <Money minor={primary.outstandingMinor} currency={primary.currency} />
           </p>
-          <p className="mt-2 text-sm text-ink-soft">{primary.outstandingCount} unpaid</p>
+          <p className="balance__note">{primary.outstandingCount} unpaid</p>
         </article>
-        <article className="card border-stamp/30 p-5">
-          <p className="eyebrow">Overdue · {primary.currency}</p>
-          <p className="mt-3 font-serif text-3xl text-stamp">
+        <article className="balance__cell balance__cell--alert">
+          <p className="balance__label">Overdue · {primary.currency}</p>
+          <p className="balance__figure">
             <Money minor={primary.overdueMinor} currency={primary.currency} />
           </p>
-          <p className="mt-2 text-sm text-ink-soft">Included in outstanding</p>
+          <p className="balance__note">Included in outstanding</p>
         </article>
-        <article className="card p-5">
-          <p className="eyebrow">Paid · {primary.currency}</p>
-          <p className="mt-3 font-serif text-3xl text-paid">
+        <article className="balance__cell">
+          <p className="balance__label">Paid · {primary.currency}</p>
+          <p className="balance__figure">
             <Money minor={primary.paidMinor} currency={primary.currency} />
           </p>
-          <p className="mt-2 text-sm text-ink-soft">{primary.paidCount} settled</p>
+          <p className="balance__note">{primary.paidCount} settled</p>
         </article>
-        <article className="card p-5">
-          <p className="eyebrow">Open quotes</p>
-          <p className="mt-3 font-serif text-3xl tabular-nums">{dashboard.quoteSummary.open}</p>
-          <p className="mt-2 text-sm text-ink-soft">
+        <article className="balance__cell">
+          <p className="balance__label">Open quotes</p>
+          <p className="balance__figure num">{dashboard.quoteSummary.open}</p>
+          <p className="balance__note">
             {dashboard.quoteSummary.accepted} accepted · {dashboard.quoteSummary.expired} expired
           </p>
         </article>
@@ -112,20 +112,20 @@ async function Overview() {
           />
         </section>
       ) : null}
-      <section className="mt-10 grid gap-10">
+      <section className="columns">
         <div>
-          <div className="mb-3 flex items-baseline justify-between">
+          <div className="section-head">
             <h2 className="font-serif text-2xl">Recent invoices</h2>
-            <Link href="/invoices" className="text-sm underline decoration-gold underline-offset-4">
+            <Link href="/invoices" className="ledger-link text-sm">
               All invoices
             </Link>
           </div>
           <DocumentTable rows={dashboard.recentInvoices} hrefBase="/invoices" endLabel="Due" empty="No invoices yet." />
         </div>
-        <div>
-          <div className="mb-3 flex items-baseline justify-between">
+        <div className="register">
+          <div className="section-head">
             <h2 className="font-serif text-2xl">Recent quotes</h2>
-            <Link href="/quotes" className="text-sm underline decoration-gold underline-offset-4">
+            <Link href="/quotes" className="ledger-link text-sm">
               All quotes
             </Link>
           </div>

@@ -21,7 +21,7 @@ function Notice({ state }: { state: ActionState }) {
 export function ClientForm({ client }: { client?: Party }) {
   const [state, action] = useActionState(clientAction, idleState);
   return (
-    <form action={action} className="card grid gap-4 p-5 sm:grid-cols-2">
+    <form action={action} className="ledger-block sm:grid-cols-2">
       {client ? <input type="hidden" name="id" value={client.id} /> : null}
       <label className="field">
         <span>Contact name</span>
@@ -66,7 +66,7 @@ export function ClientForm({ client }: { client?: Party }) {
 export function ProductForm({ product }: { product?: CatalogueItem }) {
   const [state, action] = useActionState(productAction, idleState);
   return (
-    <form action={action} className="card grid gap-4 p-5 sm:grid-cols-2">
+    <form action={action} className="ledger-block sm:grid-cols-2">
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
       <label className="field">
         <span>SKU</span>
@@ -125,7 +125,7 @@ export function SettingsForm({ settings }: { settings: BusinessProfile }) {
   const [state, action] = useActionState(settingsAction, idleState);
   return (
     <form action={action} className="grid gap-6">
-      <section className="card grid gap-4 p-5 sm:grid-cols-2">
+      <section className="ledger-block sm:grid-cols-2">
         <h2 className="font-serif text-2xl sm:col-span-2">Business</h2>
         <label className="field">
           <span>Legal name</span>
@@ -168,7 +168,7 @@ export function SettingsForm({ settings }: { settings: BusinessProfile }) {
           )}
         </label>
       </section>
-      <section className="card grid gap-4 p-5 sm:grid-cols-2">
+      <section className="ledger-block sm:grid-cols-2">
         <h2 className="font-serif text-2xl sm:col-span-2">Tax and numbering</h2>
         <label className="field">
           <span>Default currency</span>
@@ -209,7 +209,7 @@ export function SettingsForm({ settings }: { settings: BusinessProfile }) {
           <textarea name="footerNote" defaultValue={settings.footerNote} />
         </label>
       </section>
-      <section className="card grid gap-4 p-5 sm:grid-cols-2">
+      <section className="ledger-block sm:grid-cols-2">
         <h2 className="font-serif text-2xl sm:col-span-2">Payment</h2>
         <p className="text-sm text-ink-soft sm:col-span-2">
           Paystack and Flutterwave are stubs. They build a link and do not call the provider. Links stay off unless

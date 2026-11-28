@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Courier_Prime } from "next/font/google";
 import { Suspense } from "react";
 import { Shell } from "@/components/shell";
 import { formatRate } from "@/lib/format";
 import { getBusiness } from "@/server/books";
 import "./globals.css";
 
-const outfit = Outfit({
+const courierPrime = Courier_Prime({
   subsets: ["latin"],
-  variable: "--font-outfit",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["400", "700"],
+  variable: "--font-courier",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -26,13 +23,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">
-        <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+    <html lang="en" className={`${courierPrime.variable} h-full antialiased`}>
+      <body className="min-h-full bg-desk font-sans text-ink">
+        <Suspense fallback={<div className="min-h-screen bg-desk" />}>
           <Shell
             meta={
               <Suspense fallback={<span>Opening the books…</span>}>
-                <SidebarMeta />
+                <BookMeta />
               </Suspense>
             }
           >
@@ -44,11 +41,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }
 
-async function SidebarMeta() {
+async function BookMeta() {
   const business = await getBusiness();
   return (
     <>
-      <p className="text-paper">{business.tradingName}</p>
+      <p>{business.tradingName}</p>
       <p>
         {business.taxName} {formatRate(business.taxRateBps)} · {business.defaultCurrency}
       </p>
